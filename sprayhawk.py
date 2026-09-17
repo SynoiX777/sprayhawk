@@ -9,6 +9,7 @@ YALNIZ icazeli pentest/CTF/lab muhitlerinde istifade ucun.
 import argparse
 import csv
 import json
+import platform
 import re
 import shutil
 import subprocess
@@ -51,9 +52,9 @@ console = Console()
 # ---------------------------------------------------------------------------
 STRINGS = {
     "banner_subtitle": {
-        "en": "Multi-Mode Active Directory Attack Engine  |  v3.1",
-        "az": "Cox Rejimli Active Directory Hucum Aleti  |  v3.1",
-        "tr": "Cok Modlu Active Directory Saldiri Araci  |  v3.1",
+        "en": "Multi-Mode Active Directory Attack Engine  |  v3.2",
+        "az": "Cox Rejimli Active Directory Hucum Aleti  |  v3.2",
+        "tr": "Cok Modlu Active Directory Saldiri Araci  |  v3.2",
     },
     "banner_modes": {
         "en": "Modes:  --ps (Spray)  --bf (Brute)  --hbf (Hydra)",
@@ -222,6 +223,9 @@ STRINGS = {
         "az": "--stop-on-success aktivdir, dayanilir.",
         "tr": "--stop-on-success aktif, durduruluyor.",
     },
+    "ping_label": {"en": "Ping", "az": "Ping", "tr": "Ping"},
+    "ping_na": {"en": "N/A", "az": "N/A", "tr": "N/A"},
+    "avg_ping": {"en": "Average ping", "az": "Orta ping", "tr": "Ortalama ping"},
 }
 
 
@@ -249,6 +253,43 @@ def get_mode_info(lang):
         "bf": {"name": t("mode_bf_name", lang), "color": "red", "risk": t("risk_high", lang)},
         "hbf": {"name": t("mode_hbf_name", lang), "color": "magenta", "risk": t("risk_high_hydra", lang)},
     }
+
+
+# ---------------------------------------------------------------------------
+# Ping / Latency olcmesi
+# ---------------------------------------------------------------------------
+def get_ping_ms(host, timeout=1):
+    """Hedef host-a bir defelik ping goenderib, cavab suretini (ms) qaytarir."""
+    try:
+        is_windows = platform.system().lower() == "windows"
+        count_flag = "-n" if is_windows else "-c"
+        timeout_flag = "-w" if is_windows else "-W"
+        timeout_value = str(int(timeout * 1000)) if is_windows else str(timeout)
+        result = subprocess.run(
+            ["ping", count_flag, "1", timeout_flag, timeout_value, host],
+            capture_output=True, text=True, timeout=timeout + 2,
+        )
+        if result.returncode != 0:
+            return None
+        output = result.stdout
+        match = re.search(r"time[=<]([\d.]+)\s*ms", output, re.IGNORECASE)
+        if match:
+            return float(match.group(1))
+        return None
+    except Exception:
+        return None
+
+
+def ping_icon_and_color(ping_ms):
+    """Ping deyerine gore ikon ve reng qaytarir (yaxsi/orta/pis)."""
+    if ping_ms is None:
+        return "\U0001F4E1", "dim"
+    if ping_ms < 50:
+        return "\U0001F7E2", "green"
+    elif ping_ms < 150:
+        return "\U0001F7E1", "yellow"
+    else:
+        return "\U0001F534", "red"
 
 
 # ---------------------------------------------------------------------------
@@ -351,6 +392,10 @@ def make_stats_panel(stats, lang):
     table = Table.grid(padding=(0, 2))
     table.add_column(justify="right", style="bold")
     table.add_column()
+    ping_ms = stats.get("ping_ms")
+    icon, color = ping_icon_and_color(ping_ms)
+    ping_text = f"{ping_ms:.0f} ms" if ping_ms is not None else t("ping_na", lang)
+    table.add_row(f"[{color}]{icon} {t('ping_label', lang)}:[/{color}]", f"[{color}]{ping_text}[/{color}]")
     table.add_row(f"[cyan]{t('attempts_label', lang)}:[/cyan]", f"{stats['attempts']}/{stats['total']}")
     table.add_row(f"[green]{t('valid_label', lang)}:[/green]", f"{stats['valid']}")
     table.add_row(f"[yellow]{t('locked_label', lang)}:[/yellow]", f"{stats['locked']}")
@@ -389,6 +434,10 @@ def print_final_summary(valid_creds, locked_accounts, disabled_accounts, stats, 
     summary_table.add_row(t("valid_creds_metric", lang), f"[bold green]{len(valid_creds)}[/bold green]")
     summary_table.add_row(t("locked_metric", lang), f"[yellow]{len(locked_accounts)}[/yellow]")
     summary_table.add_row(t("disabled_metric", lang), f"[magenta]{len(disabled_accounts)}[/magenta]")
+    ping_samples = stats.get("ping_samples") or []
+    if ping_samples:
+        avg_ping = sum(ping_samples) / len(ping_samples)
+        summary_table.add_row(t("avg_ping", lang), f"{avg_ping:.0f} ms")
     console.print(summary_table)
 
     if valid_creds:
@@ -431,7 +480,10 @@ def run_password_spray(args, protocols, lang):
         console.print(f"[bold yellow]{t('warn_multi_pass', lang)}[/bold yellow]")
 
     valid_creds, locked_accounts, disabled_accounts = [], [], []
-    stats = {"attempts": 0, "total": total_attempts, "valid": 0, "locked": 0, "disabled": 0, "errors": 0, "rate": 0.0}
+    stats = {"attempts": 0, "total": total_attempts, "valid": 0, "locked": 0, "disabled": 0, "errors": 0,
+             "rate": 0.0, "ping_ms": get_ping_ms(args.dc), "ping_samples": []}
+    if stats["ping_ms"] is not None:
+        stats["ping_samples"].append(stats["ping_ms"])
     start_time = time.time()
 
     progress = Progress(
@@ -472,6 +524,12 @@ def run_password_spray(args, protocols, lang):
                         stats["disabled"] += 1
                     elif status == "error":
                         stats["errors"] += 1
+
+                    if stats["attempts"] % 5 == 0:
+                        new_ping = get_ping_ms(args.dc)
+                        stats["ping_ms"] = new_ping
+                        if new_ping is not None:
+                            stats["ping_samples"].append(new_ping)
 
                     progress.update(task, advance=1)
                     live.update(render())
@@ -518,7 +576,10 @@ def run_brute_force(args, protocols, lang):
         console.print(f"[bold yellow]{t('warn_no_threshold', lang)}[/bold yellow]")
 
     valid_creds, locked_accounts, disabled_accounts = [], [], []
-    stats = {"attempts": 0, "total": total_attempts, "valid": 0, "locked": 0, "disabled": 0, "errors": 0, "rate": 0.0}
+    stats = {"attempts": 0, "total": total_attempts, "valid": 0, "locked": 0, "disabled": 0, "errors": 0,
+             "rate": 0.0, "ping_ms": get_ping_ms(args.dc), "ping_samples": []}
+    if stats["ping_ms"] is not None:
+        stats["ping_samples"].append(stats["ping_ms"])
     start_time = time.time()
     consecutive_fails = 0
 
@@ -567,6 +628,12 @@ def run_brute_force(args, protocols, lang):
                     stats["errors"] += 1
                 else:
                     consecutive_fails += 1
+
+                if stats["attempts"] % 5 == 0:
+                    new_ping = get_ping_ms(args.dc)
+                    stats["ping_ms"] = new_ping
+                    if new_ping is not None:
+                        stats["ping_samples"].append(new_ping)
 
                 progress.update(task, advance=1)
                 live.update(render())
@@ -618,11 +685,15 @@ def run_hydra_brute_force(args, lang):
     users = load_lines(args.userlist, lang)
     passwords = [args.password] if args.password else load_lines(args.passwordlist, lang)
 
+    hbf_ping = get_ping_ms(args.dc)
+    icon, color = ping_icon_and_color(hbf_ping)
+    ping_text = f"{hbf_ping:.0f} ms" if hbf_ping is not None else t("ping_na", lang)
     console.print(Panel.fit(
         f"[bold]{t('service_label', lang)}:[/bold] {args.service}   "
         f"[bold]{t('users_label', lang)}:[/bold] {len(users)}   "
         f"[bold]{t('passwords_label', lang)}:[/bold] {len(passwords)}   "
-        f"[bold]{t('target_label', lang)}:[/bold] {args.dc}",
+        f"[bold]{t('target_label', lang)}:[/bold] {args.dc}   "
+        f"[{color}]{icon} {t('ping_label', lang)}: {ping_text}[/{color}]",
         title=f"[bold magenta]{t('hydra_panel_title', lang)}[/bold magenta]", border_style="magenta",
     ))
 
@@ -641,7 +712,8 @@ def run_hydra_brute_force(args, lang):
 
     valid_creds = []
     stats = {"attempts": 0, "total": len(users) * len(passwords), "valid": 0,
-             "locked": 0, "disabled": 0, "errors": 0, "rate": 0.0}
+             "locked": 0, "disabled": 0, "errors": 0, "rate": 0.0,
+             "ping_ms": hbf_ping, "ping_samples": [hbf_ping] if hbf_ping is not None else []}
     start_time = time.time()
 
     try:
