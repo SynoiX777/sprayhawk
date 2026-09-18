@@ -23,8 +23,13 @@ Bu araç **YALNIZCA** aşağıdaki durumlarda kullanılmak üzere tasarlanmışt
   - `--bf` Klasik Brute Force — 1 kullanıcı, tam wordlist, otomatik lockout koruması
   - `--hbf` Hydra Brute Force — sistem hydra aracını sarmalar, geniş protokol desteği
 - 🔀 **İki protokol desteği** — SMB (445) ve LDAP
+- 🌍 **Çok dilli arayüz** — İngilizce / Azerbaycanca / Türkçe (`--lang en|az|tr`)
 - 📊 **Canlı terminal arayüzü** — gerçek zamanlı istatistik, ilerleme çubuğu, bulgu paneli (`rich` kütüphanesi)
 - 🔒 **Akıllı durum tespiti** — "yanlış şifre" ile "hesap kilitli/devre dışı"nı ayırt eder
+- 📡 **Canlı ping/gecikme göstergesi** — DC'ye olan ping renkli ikonla gösterilir, saldırı sırasında güncellenir
+- 🧭 **Tespit Olasılığı Endeksi (Detection Probability Index)** — delay/jitter/hız/hata oranından hesaplanan 0-100% sezgisel gösterge, saldırının ne kadar "gürültülü" olduğunu görsel olarak gösterir. Bu yalnızca görsel/eğitim amaçlı bir göstergedir — gerçek WAF/SIEM entegrasyonu yoktur
+- ⚡ **Glitch banner girişi** — program başlarken kısa siberpunk tarzı "flicker" animasyonu (`--no-glitch` ile kapatılabilir)
+- 🕸️ **Koyu temalı HTML Cyber Report** — saldırı sonuçlarını kart tabanlı, şık bir HTML raporu olarak dışa aktarma (`--html-report report.html`)
 - 📤 **Sonuç dışa aktarımı** — CSV ve JSON formatında
 
 ## 📦 Kurulum
@@ -51,6 +56,10 @@ python3 sprayhawk.py --bf --smb -d corp.local -u admin -P rockyou.txt --dc 10.10
 
 # Hydra Brute Force
 python3 sprayhawk.py --hbf -d corp.local -U users.txt -P passwords.txt --dc 10.10.10.10 --service smb
+
+# Türkçe arayüz, HTML rapor ve glitch girişi olmadan
+python3 sprayhawk.py --ps --smb -d corp.local -U users.txt -p "Summer2026!" --dc 10.10.10.10 \
+  --lang tr --html-report report.html --no-glitch
 ```
 
 ## 🔧 Parametreler
@@ -68,6 +77,9 @@ python3 sprayhawk.py --hbf -d corp.local -U users.txt -P passwords.txt --dc 10.1
 | `--delay` / `--jitter` | Denemeler arası gecikme |
 | `--lockout-threshold` | AD lockout threshold (--bf için) |
 | `-o, --output` | Sonuçları dosyaya yaz (.csv/.json) |
+| `--html-report` | Koyu temalı HTML Cyber Report dışa aktarımı |
+| `--lang` | Arayüz dili: `en`, `az`, `tr` (varsayılan: `en`) |
+| `--no-glitch` | Glitch banner giriş animasyonunu kapatır |
 
 ## 🧠 Password Spray, Brute Force'tan Nasıl Farklıdır?
 

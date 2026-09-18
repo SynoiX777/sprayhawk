@@ -23,8 +23,13 @@ Bu alət **YALNIZ** aşağıdakı hallarda istifadə üçün nəzərdə tutulub:
   - `--bf` Klassik Brute Force — 1 istifadəçi, tam wordlist, avtomatik lockout qorunması
   - `--hbf` Hydra Brute Force — sistem hydra alətini wrap edir, geniş protokol dəstəyi
 - 🔀 **İki protokol dəstəyi** — SMB (445) və LDAP
+- 🌍 **Çoxdilli interfeys** — İngiliscə / Azərbaycanca / Türkçe (`--lang en|az|tr`)
 - 📊 **Canlı terminal UI** — real-vaxt statistika, progress bar, tapıntı paneli (`rich` kitabxanası)
 - 🔒 **Ağıllı status ayırdı** — "yanlış parol" ilə "hesab kilidli/deaktiv"i ayırır
+- 📡 **Canlı ping/latency göstəricisi** — DC-yə olan ping rəngli ikonla göstərilir, hücum zamanı yenilənir
+- 🧭 **Askarlanma Ehtimalı İndeksi (Detection Probability Index)** — delay/jitter/sürət/xəta nisbətindən hesablanan 0-100% həvəskar göstərici, hücumun nə qədər "səs-küylü" olduğunu vizual göstərir. Bu, yalnız vizual/təhsil məqsədli göstəricidir — real WAF/SIEM inteqrasiyası yoxdur
+- ⚡ **Glitch banner girişi** — proqram başlayanda qısa kiberpank-tərzi "flicker" animasiyası (`--no-glitch` ilə söndürülə bilər)
+- 🕸️ **Qaranlıq temalı HTML Cyber Report** — hücumun nəticələrini kart-əsaslı, stilli HTML hesabat kimi ixrac etmək (`--html-report report.html`)
 - 📤 **Nəticə ixracı** — CSV və JSON formatında
 
 ## 📦 Quraşdırma
@@ -51,6 +56,10 @@ python3 sprayhawk.py --bf --smb -d corp.local -u admin -P rockyou.txt --dc 10.10
 
 # Hydra Brute Force
 python3 sprayhawk.py --hbf -d corp.local -U users.txt -P passwords.txt --dc 10.10.10.10 --service smb
+
+# Azərbaycanca interfeys, HTML hesabat və glitch giriş olmadan
+python3 sprayhawk.py --ps --smb -d corp.local -U users.txt -p "Summer2026!" --dc 10.10.10.10 \
+  --lang az --html-report report.html --no-glitch
 ```
 
 ## 🔧 Parametrlər
@@ -68,6 +77,9 @@ python3 sprayhawk.py --hbf -d corp.local -U users.txt -P passwords.txt --dc 10.1
 | `--delay` / `--jitter` | Cəhdlər arası gecikmə |
 | `--lockout-threshold` | AD lockout threshold (--bf üçün) |
 | `-o, --output` | Nəticə fayla yazma (.csv/.json) |
+| `--html-report` | Qaranlıq temalı HTML Cyber Report ixracı |
+| `--lang` | İnterfeys dili: `en`, `az`, `tr` (default: `en`) |
+| `--no-glitch` | Glitch banner giriş animasiyasını söndürür |
 
 ## 🧠 Niyə Password Spray, Brute Force-dan fərqlidir?
 

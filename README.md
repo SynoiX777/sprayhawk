@@ -23,8 +23,13 @@ Using this against systems without authorization is **illegal**. The author assu
   - `--bf` Classic Brute Force — 1 user, full wordlist, automatic lockout protection
   - `--hbf` Hydra Brute Force — wraps the system `hydra` binary, wide protocol support
 - 🔀 **Two protocols** — SMB (445) and LDAP
+- 🌍 **Multilingual interface** — English / Azerbaijani / Turkish (`--lang en|az|tr`)
 - 📊 **Live terminal UI** — real-time stats, progress bar, findings panel (`rich` library)
 - 🔒 **Smart status detection** — distinguishes "wrong password" from "account locked/disabled"
+- 📡 **Live ping/latency indicator** — color-coded ping to the DC, refreshed during the attack
+- 🧭 **Detection Probability Index** — a 0-100% heuristic gauge (based on delay/jitter/speed/error rate) that estimates how "loud" the current attack pattern is. This is a visual/educational indicator only — it has no real WAF/SIEM integration
+- ⚡ **Glitch banner intro** — a short cyberpunk-style flicker animation on startup (disable with `--no-glitch`)
+- 🕸️ **Dark-themed HTML Cyber Report** — export a styled, card-based HTML report of the attack (`--html-report report.html`) in addition to CSV/JSON
 - 📤 **Result export** — CSV and JSON formats
 
 ## 📦 Installation
@@ -51,6 +56,10 @@ python3 sprayhawk.py --bf --smb -d corp.local -u admin -P rockyou.txt --dc 10.10
 
 # Hydra Brute Force
 python3 sprayhawk.py --hbf -d corp.local -U users.txt -P passwords.txt --dc 10.10.10.10 --service smb
+
+# With Azerbaijani interface, HTML report, and no glitch intro
+python3 sprayhawk.py --ps --smb -d corp.local -U users.txt -p "Summer2026!" --dc 10.10.10.10 \
+  --lang az --html-report report.html --no-glitch
 ```
 
 ## 🔧 Parameters
@@ -68,6 +77,9 @@ python3 sprayhawk.py --hbf -d corp.local -U users.txt -P passwords.txt --dc 10.1
 | `--delay` / `--jitter` | Delay between attempts |
 | `--lockout-threshold` | AD lockout threshold (for --bf) |
 | `-o, --output` | Export results (.csv/.json) |
+| `--html-report` | Export a dark-themed Cyber HTML report |
+| `--lang` | Interface language: `en`, `az`, `tr` (default: `en`) |
+| `--no-glitch` | Disable the glitch banner intro animation |
 
 ## 🧠 Why is Password Spray different from Brute Force?
 
