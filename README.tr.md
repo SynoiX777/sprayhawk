@@ -30,6 +30,8 @@ Bu araç **YALNIZCA** aşağıdaki durumlarda kullanılmak üzere tasarlanmışt
 - 🧭 **Tespit Olasılığı Endeksi (Detection Probability Index)** — delay/jitter/hız/hata oranından hesaplanan 0-100% sezgisel gösterge, saldırının ne kadar "gürültülü" olduğunu görsel olarak gösterir. Bu yalnızca görsel/eğitim amaçlı bir göstergedir — gerçek WAF/SIEM entegrasyonu yoktur
 - ⚡ **Glitch banner girişi** — program başlarken kısa siberpunk tarzı "flicker" animasyonu (`--no-glitch` ile kapatılabilir)
 - 🕸️ **Koyu temalı HTML Cyber Report** — saldırı sonuçlarını kart tabanlı, şık bir HTML raporu olarak dışa aktarma (`--html-report report.html`)
+- 👥 **Çok kullanıcılı Brute Force (`-MU`)** — tam şifre listesini listedeki HER kullanıcıya karşı dener, her kullanıcı için ayrı lockout takibi yapar, biri kilitlense bile tamamen durmaz, sonraki kullanıcıya geçer (ÇOK YÜKSEK risk — mutlaka `--lockout-threshold` ile birlikte kullanın)
+- 🛡️ **AD Lockout Policy Kontrolü (`--check-policy`)** — saldırıdan önce DC'nin lockout politikasını (`crackmapexec`/`rpcclient` ile) sorgular, yalnızca bilgilendirme amaçlıdır, saldırıyı asla engellemez
 - 📤 **Sonuç dışa aktarımı** — CSV ve JSON formatında
 
 ## 📦 Kurulum
@@ -60,6 +62,10 @@ python3 sprayhawk.py --hbf -d corp.local -U users.txt -P passwords.txt --dc 10.1
 # Türkçe arayüz, HTML rapor ve glitch girişi olmadan
 python3 sprayhawk.py --ps --smb -d corp.local -U users.txt -p "Summer2026!" --dc 10.10.10.10 \
   --lang tr --html-report report.html --no-glitch
+
+# Cok kullanicili brute force, once policy kontrolu ile
+python3 sprayhawk.py --bf --smb -d corp.local -MU users.txt -P passwords.txt --dc 10.10.10.10 \
+  --lockout-threshold 5 --check-policy
 ```
 
 ## 🔧 Parametreler
@@ -71,6 +77,7 @@ python3 sprayhawk.py --ps --smb -d corp.local -U users.txt -p "Summer2026!" --dc
 | `--dc` | Domain Controller IP adresi |
 | `-U, --userlist` | Kullanıcı adları dosyası |
 | `-u, --username` | Tek hedef kullanıcı (--bf için) |
+| `-MU, --multiuser` | Çok kullanıcılı brute force: tam şifre listesi bu dosyadaki HER kullanıcıya karşı (ÇOK YÜKSEK risk) |
 | `-P, --passwordlist` | Şifre listesi dosyası |
 | `-p, --password` | Tek şifre |
 | `--smb` / `--ldap` | Protokol seçimi |
@@ -80,6 +87,7 @@ python3 sprayhawk.py --ps --smb -d corp.local -U users.txt -p "Summer2026!" --dc
 | `--html-report` | Koyu temalı HTML Cyber Report dışa aktarımı |
 | `--lang` | Arayüz dili: `en`, `az`, `tr` (varsayılan: `en`) |
 | `--no-glitch` | Glitch banner giriş animasyonunu kapatır |
+| `--check-policy` | Saldırıdan önce DC'nin lockout politikasını sorgular (yalnızca bilgilendirme) |
 
 ## 🧠 Password Spray, Brute Force'tan Nasıl Farklıdır?
 

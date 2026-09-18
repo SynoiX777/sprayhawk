@@ -30,6 +30,8 @@ Using this against systems without authorization is **illegal**. The author assu
 - 🧭 **Detection Probability Index** — a 0-100% heuristic gauge (based on delay/jitter/speed/error rate) that estimates how "loud" the current attack pattern is. This is a visual/educational indicator only — it has no real WAF/SIEM integration
 - ⚡ **Glitch banner intro** — a short cyberpunk-style flicker animation on startup (disable with `--no-glitch`)
 - 🕸️ **Dark-themed HTML Cyber Report** — export a styled, card-based HTML report of the attack (`--html-report report.html`) in addition to CSV/JSON
+- 👥 **Multi-user Brute Force (`-MU`)** — runs the full password list against every user in a list, tracking lockout per-user and skipping to the next instead of stopping entirely (HIGH risk — always pair with `--lockout-threshold`)
+- 🛡️ **AD Lockout Policy Check (`--check-policy`)** — queries the DC's lockout policy (via `crackmapexec`/`rpcclient`) before attacking, informational only, never blocks the attack
 - 📤 **Result export** — CSV and JSON formats
 
 ## 📦 Installation
@@ -60,6 +62,10 @@ python3 sprayhawk.py --hbf -d corp.local -U users.txt -P passwords.txt --dc 10.1
 # With Azerbaijani interface, HTML report, and no glitch intro
 python3 sprayhawk.py --ps --smb -d corp.local -U users.txt -p "Summer2026!" --dc 10.10.10.10 \
   --lang az --html-report report.html --no-glitch
+
+# Multi-user brute force with policy check first
+python3 sprayhawk.py --bf --smb -d corp.local -MU users.txt -P passwords.txt --dc 10.10.10.10 \
+  --lockout-threshold 5 --check-policy
 ```
 
 ## 🔧 Parameters
@@ -71,6 +77,7 @@ python3 sprayhawk.py --ps --smb -d corp.local -U users.txt -p "Summer2026!" --dc
 | `--dc` | Domain Controller IP address |
 | `-U, --userlist` | Username list file |
 | `-u, --username` | Single target user (for --bf) |
+| `-MU, --multiuser` | Multi-user brute force: full password list against every user in this file (HIGH risk) |
 | `-P, --passwordlist` | Password list file |
 | `-p, --password` | Single password |
 | `--smb` / `--ldap` | Protocol selection |
@@ -80,6 +87,7 @@ python3 sprayhawk.py --ps --smb -d corp.local -U users.txt -p "Summer2026!" --dc
 | `--html-report` | Export a dark-themed Cyber HTML report |
 | `--lang` | Interface language: `en`, `az`, `tr` (default: `en`) |
 | `--no-glitch` | Disable the glitch banner intro animation |
+| `--check-policy` | Query the DC's lockout policy before attacking (informational only) |
 
 ## 🧠 Why is Password Spray different from Brute Force?
 
