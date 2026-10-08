@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.jpg" alt="SprayHawk logo" width="640">
+</p>
+
 # 🦅 SprayHawk — Active Directory Çok Modlu Saldırı Aracı
 
 [🇬🇧 English](README.md) | [🇦🇿 Azərbaycanca](README.az.md)

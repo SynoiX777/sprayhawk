@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.jpg" alt="SprayHawk logo" width="640">
+</p>
+
 # 🦅 SprayHawk — Active Directory Multi-Mode Attack Engine
 
 [🇦🇿 Azərbaycanca](README.az.md) | [🇹🇷 Türkçe](README.tr.md)
