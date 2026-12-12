@@ -7,6 +7,8 @@ export. Network code (SMB/LDAP/Hydra) is intentionally out of scope here.
 """
 import csv
 import json
+import subprocess
+import sys
 
 import pytest
 
@@ -130,3 +132,17 @@ def test_export_results_csv(tmp_path):
 def test_hydra_services_known():
     assert "smb" in sprayhawk.HYDRA_SERVICES
     assert "ldap" in sprayhawk.HYDRA_SERVICES
+
+
+# --------------------------------------------------------------------------
+# CLI smoke test — the argument parser wires up and --help exits cleanly
+# --------------------------------------------------------------------------
+def test_cli_help_runs():
+    result = subprocess.run(
+        [sys.executable, "sprayhawk.py", "--help"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0
+    assert "--ps" in result.stdout
+    assert "--hbf" in result.stdout
