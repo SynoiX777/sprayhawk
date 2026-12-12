@@ -6,6 +6,14 @@ and this project aims to follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 ### Added
+- **Pass-the-Hash** (`-H` / `--hashes`): spray an NTLM hash instead of a
+  password over SMB (`--ps`).
+- **Lockout-aware auto-pacing** (`--auto-pace`, `--observation-window`):
+  derive a safe wait between spray rounds from the lockout policy.
+- **Resume / state file** (`--state`): persist attempted combinations and skip
+  them when resuming an interrupted spray.
+- **Kerberos username enumeration** (`--user-enum`): passwordless, no-lockout
+  user discovery that also flags AS-REP-roastable accounts.
 - MIT `LICENSE`.
 - `pyproject.toml` — SprayHawk is now pip-installable and exposes a `sprayhawk`
   console command.
