@@ -7,7 +7,7 @@ name = "sprayhawk"
 version = "3.2.0"
 description = "Multi-mode Active Directory password-spray / brute-force engine for authorized pentesting (SMB, LDAP, Hydra)"
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Səyavuş Əlizadə", email = "al.sayavush.sec@gmail.com" }]
 keywords = [
@@ -29,11 +29,10 @@ classifiers = [
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
 ]
 dependencies = [
     "impacket>=0.11.0",

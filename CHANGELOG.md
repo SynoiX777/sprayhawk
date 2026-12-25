@@ -19,7 +19,7 @@ and this project aims to follow [Semantic Versioning](https://semver.org/).
   console command.
 - `pytest` test suite covering translation, the detection-probability
   heuristic, wordlist loading and result export.
-- GitHub Actions CI running the tests on Python 3.9–3.12.
+- GitHub Actions CI running the tests on Python 3.10–3.13.
 - CodeQL security analysis workflow.
 - Dependabot configuration for pip and GitHub Actions updates.
 - `CONTRIBUTING.md`, `SECURITY.md` and a bug-report issue template.
