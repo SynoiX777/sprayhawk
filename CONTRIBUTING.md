@@ -34,7 +34,7 @@ pytest -q
 ```
 
 All tests must pass before a pull request can be merged. CI runs the suite on
-Python 3.9–3.12.
+Python 3.10–3.13.
 
 ## Submitting changes
 

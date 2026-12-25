@@ -8,7 +8,7 @@
 
 Active Directory ortamları için üç farklı modda çalışan saldırı aracı: Password Spray, klasik Brute Force ve Hydra entegrasyonu, canlı terminal arayüzü ile.
 
-![Python](https://img.shields.io/badge/python-3.8+-blue.svg)
+![Python](https://img.shields.io/badge/python-3.10+-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 
 ## ⚠️ Yasal Kullanım Bildirimi
@@ -43,7 +43,8 @@ Bu araç **YALNIZCA** aşağıdaki durumlarda kullanılmak üzere tasarlanmışt
 ```bash
 git clone https://github.com/SynoiX777/sprayhawk.git
 cd sprayhawk
-pip install -r requirements.txt --break-system-packages
+python3 -m venv .venv && source .venv/bin/activate
+pip install .
 ```
 
 Hydra modu için ayrıca kurulum:

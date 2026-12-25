@@ -9,7 +9,7 @@
 A multi-mode Active Directory attack toolkit: Password Spray, classic Brute Force, and Hydra integration, with a live terminal UI.
 
 [![CI](https://github.com/SynoiX777/sprayhawk/actions/workflows/ci.yml/badge.svg)](https://github.com/SynoiX777/sprayhawk/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.8+-blue.svg)
+![Python](https://img.shields.io/badge/python-3.10+-blue.svg)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 ## ⚠️ Legal Use Notice
@@ -44,7 +44,8 @@ Using this against systems without authorization is **illegal**. The author assu
 ```bash
 git clone https://github.com/SynoiX777/sprayhawk.git
 cd sprayhawk
-pip install -r requirements.txt --break-system-packages
+python3 -m venv .venv && source .venv/bin/activate
+pip install .
 ```
 
 For Hydra mode, also install:
